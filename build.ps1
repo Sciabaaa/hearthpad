@@ -1,0 +1,42 @@
+﻿# Builds Hearthpad as ONE stand-alone .exe (no installer) and starts it.
+# Run it as often as you like: it closes the old copy, cleans, builds again and replaces the .exe.
+#   powershell -ExecutionPolicy Bypass -File C:\Dev\ConsoleUI\build.ps1
+# Options: -Out <folder>   where the .exe goes (default C:\Dev\ConsoleUI-Test)
+#          -Small          small .exe that needs the .NET 10 Desktop Runtime (default: includes .NET, about 140 MB)
+#          -NoStart        build only
+#          -Setup          also build Hearthpad-Setup.exe (needs Inno Setup: winget install JRSoftware.InnoSetup)
+param(
+    [string]$Out = 'C:\Dev\ConsoleUI-Test',
+    [switch]$Small,
+    [switch]$NoStart,
+    [switch]$Setup
+)
+$ErrorActionPreference = 'Stop'
+$root = $PSScriptRoot
+
+Write-Host 'Closing Hearthpad if it is open...'
+Get-Process Hearthpad, ConsoleUI -ErrorAction SilentlyContinue | Stop-Process -Force
+Start-Sleep -Milliseconds 400
+
+Remove-Item "$root\src\*\bin", "$root\src\*\obj" -Recurse -Force -ErrorAction SilentlyContinue
+
+$self = if ($Small) { 'false' } else { 'true' }
+Write-Host "Building (self-contained: $self)..."
+dotnet publish "$root\src\ConsoleUI.App" -c Release -r win-x64 --self-contained $self -o $Out `
+    -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=None -p:DebugSymbols=false
+if ($LASTEXITCODE -ne 0) { throw 'The build failed: send me the red lines above.' }
+
+Remove-Item (Join-Path $Out 'ConsoleUI.exe') -Force -ErrorAction SilentlyContinue   # the exe of the old working name
+$exe = Join-Path $Out 'Hearthpad.exe'
+Write-Host "Done: $exe ($([math]::Round((Get-Item $exe).Length / 1MB)) MB)"
+if ($Setup) {
+    $iscc = @("${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe", "$env:ProgramFiles\Inno Setup 6\ISCC.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1
+    if (-not $iscc) { throw 'Inno Setup is not installed. Install it once with: winget install JRSoftware.InnoSetup' }
+    $version = ([xml](Get-Content "$root\src\ConsoleUI.App\ConsoleUI.App.csproj")).Project.PropertyGroup.Version | Where-Object { $_ } | Select-Object -First 1
+    & $iscc "/DAppVersion=$version" "/DSourceExe=$exe" "/DSetupOut=$Out" "$root\installer\Hearthpad.iss"
+    if ($LASTEXITCODE -ne 0) { throw 'The Setup could not be built: send me the red lines above.' }
+    Write-Host "Setup: $(Join-Path $Out 'Hearthpad-Setup.exe')"
+}
+# Hearthpad needs administrator rights (updates, drivers, Ethernet). This window is already an administrator,
+# so it starts without asking again; started any other way, Windows asks once.
+if (-not $NoStart) { Start-Process $exe }
