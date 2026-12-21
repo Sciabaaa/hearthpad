@@ -30,7 +30,13 @@ Remove-Item (Join-Path $Out 'ConsoleUI.exe') -Force -ErrorAction SilentlyContinu
 $exe = Join-Path $Out 'Hearthpad.exe'
 Write-Host "Done: $exe ($([math]::Round((Get-Item $exe).Length / 1MB)) MB)"
 if ($Setup) {
-    $iscc = @("${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe", "$env:ProgramFiles\Inno Setup 6\ISCC.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1
+    # winget may install Inno Setup for the current user only, so look in all the usual places.
+    $iscc = @("${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe", "$env:ProgramFiles\Inno Setup 6\ISCC.exe", "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1
+    if (-not $iscc) { $iscc = (Get-Command ISCC.exe -ErrorAction SilentlyContinue | Select-Object -First 1).Source }
+    if (-not $iscc) {
+        $iscc = @("$env:LOCALAPPDATA\Programs", $env:ProgramFiles, ${env:ProgramFiles(x86)}) | Where-Object { $_ -and (Test-Path $_) } |
+            ForEach-Object { Get-ChildItem $_ -Filter ISCC.exe -Recurse -Depth 2 -ErrorAction SilentlyContinue } | Select-Object -First 1 -ExpandProperty FullName
+    }
     if (-not $iscc) { throw 'Inno Setup is not installed. Install it once with: winget install JRSoftware.InnoSetup' }
     $version = ([xml](Get-Content "$root\src\ConsoleUI.App\ConsoleUI.App.csproj")).Project.PropertyGroup.Version | Where-Object { $_ } | Select-Object -First 1
     & $iscc "/DAppVersion=$version" "/DSourceExe=$exe" "/DSetupOut=$Out" "$root\installer\Hearthpad.iss"
