@@ -1,13 +1,48 @@
-# Hearthpad
+<p align="center">
+  <img src="docs/logo.png" alt="Hearthpad" width="112">
+</p>
 
-A console-style layer on top of Windows 11 for PC gaming: all your games in one full-screen
-library, fully usable with a controller. You keep every advantage of the PC.
+<h1 align="center">Hearthpad</h1>
 
-![Home](docs/screenshots/home.png)
+<p align="center">
+  A console-style layer on top of Windows 11 for PC gaming.<br>
+  All your games in one full-screen library, fully usable with a controller. You keep every advantage of the PC.
+</p>
+
+<p align="center">
+  <a href="https://github.com/Sciabaaa/hearthpad/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/Sciabaaa/hearthpad?style=flat-square"></a>
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/github/license/Sciabaaa/hearthpad?style=flat-square"></a>
+  <img alt="Windows 11" src="https://img.shields.io/badge/Windows-11-0078D4?style=flat-square">
+  <img alt=".NET 10" src="https://img.shields.io/badge/.NET-10-512BD4?style=flat-square">
+</p>
+
+<p align="center">
+  <a href="https://github.com/Sciabaaa/hearthpad/releases/latest"><b>Download Hearthpad-Setup.exe</b></a>
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/home.png" alt="Hearthpad Home" width="880">
+</p>
+
+## Screenshots
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/apps.png" alt="Apps"><br><sub><b>Apps</b>: every program of the Start menu, in categories, with a library bar at the bottom.</sub></td>
+    <td width="50%"><img src="docs/screenshots/settings.png" alt="Settings"><br><sub><b>Settings</b>: audio, display and power, all with the controller.</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/clean.png" alt="Clean Uninstall"><br><sub><b>Clean Uninstall</b>: uninstall, then remove what is left behind; space used by your programs below.</sub></td>
+    <td><img src="docs/screenshots/temp.png" alt="Temp files"><br><sub><b>Temp files</b>: see what you can free on drive C: before you clean.</sub></td>
+  </tr>
+  <tr>
+    <td colspan="2"><img src="docs/screenshots/repair.png" alt="System Repair" width="50%"><br><sub><b>System Repair</b>: Windows' own health tools, one after the other.</sub></td>
+  </tr>
+</table>
 
 ## Features
-- **Home**: a large panel in the colors of the selected game or app (with the wide Steam picture when
-  Steam has one on this PC) and shelves below: Recent, Your games, Favorite apps.
+- **Home**: a large panel in the colors of the selected game or app, three cards beside it (updates, connections,
+  free space) and shelves below: Recent and Favorite apps. The top bar shows Ethernet, Wi-Fi, Bluetooth and
+  controller status as small pictograms.
 - **Games**: Steam, Epic Games, GOG, Ubisoft, Xbox, EA, Battle.net, Rockstar and Riot, in one place.
   Any other program can be added by hand.
 - **Apps**: the programs of your Start menu, sorted in categories (Favorites, Internet, Media, Creative,

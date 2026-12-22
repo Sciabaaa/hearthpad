@@ -19,3 +19,7 @@
 
 Before step 4, search github.com for "hearthpad" once more; if the name is taken, pick the
 repository name freely (the app name is independent of it).
+
+## Page look (one-time, on github.com)
+- Settings > General > Social preview > Upload `docs/social-preview.png` (1280x640): this is the card shown when the link is shared.
+- Add more screenshots (`games.png`, `apps.png`, `clean.png`) in `docs/screenshots` and list them in the README.
