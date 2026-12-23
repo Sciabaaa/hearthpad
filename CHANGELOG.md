@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.18.0
+- Pad as a mouse: the controller moves the pointer outside Hearthpad, with clicks, scrolling, arrow keys and
+  the on-screen keyboard. Hold View to switch it on or off per program; View + D-pad sets the speed.
+- Off by default in full-screen programs, the Xbox app, Battle.net, Ubisoft Connect and Minecraft Launcher.
+
+## 0.17.0
+- Console mode (experimental): when Hearthpad replaces the Windows desktop, games, apps and pages are started by the console
+  shell script with normal rights, and "Go to Windows desktop" opens the desktop.
+
 ## 0.16.3
 - Wi-Fi: "Add a network" never deletes a profile that was already saved under that name.
 - Top bar: one network adapter that does not answer no longer hides the others.

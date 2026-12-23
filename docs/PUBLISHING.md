@@ -23,3 +23,10 @@ repository name freely (the app name is independent of it).
 ## Page look (one-time, on github.com)
 - Settings > General > Social preview > Upload `docs/social-preview.png` (1280x640): this is the card shown when the link is shared.
 - Add more screenshots (`games.png`, `apps.png`, `clean.png`) in `docs/screenshots` and list them in the README.
+
+## New versions
+Set the version in `src/ConsoleUI.App/ConsoleUI.App.csproj`, update README and CHANGELOG, then:
+
+    powershell -ExecutionPolicy Bypass -File build.ps1 -Setup -NoStart
+    git add . ; git commit -m "Hearthpad X.Y.Z" ; git push
+    gh release create vX.Y.Z C:\Dev\ConsoleUI-Test\Hearthpad-Setup.exe --title "Hearthpad X.Y.Z"

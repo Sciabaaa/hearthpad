@@ -117,8 +117,11 @@ public partial class MainWindow
         _maintRows[_maintRow].Run?.Invoke();
     }
 
-    private static void OpenPage(string url) =>
-        Process.Start(new ProcessStartInfo("explorer.exe", url) { UseShellExecute = false });
+    private void OpenPage(string url)
+    {
+        try { ConsoleShell.Open(url); }
+        catch (Exception e) { ShowError("The page did not open", e.Message); }
+    }
 
     // ---------- Actions ----------
 

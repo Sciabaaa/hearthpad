@@ -1090,9 +1090,8 @@ public partial class MainWindow : Window
     {
         try
         {
-            // Everything goes through explorer.exe: Hearthpad runs as administrator, but games and
-            // programs must start with normal rights (explorer hands them its own).
-            Process.Start(new ProcessStartInfo("explorer.exe", $"\"{item.LaunchUri}\"") { UseShellExecute = false })?.Dispose();
+            // Hearthpad runs as administrator, but games and programs must start with normal rights.
+            ConsoleShell.Open(item.LaunchUri);
         }
         catch (Exception e)
         {

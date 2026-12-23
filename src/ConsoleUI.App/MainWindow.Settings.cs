@@ -172,7 +172,7 @@ public partial class MainWindow
             rows.Add(new("Shut down", "", "", false, () => Confirm("Shut down", "Shut the PC down? Save your games first.", "Shut down", () => SystemControl.Power(false))));
             rows.Add(new("Start with Windows", "Hearthpad opens by itself when you sign in, like a console", _startup ? "On" : "Off", false,
                 () => _ = DoSettingAsync(() => SystemControl.SetStartup(!_startup), "The start-up setting could not be changed")));
-            rows.Add(new("Go to Windows desktop", "Minimizes Hearthpad", "", false, () => WindowState = WindowState.Minimized));
+            rows.Add(new("Go to Windows desktop", "Minimizes Hearthpad", "", false, GoToDesktop));
             rows.Add(new("Close Hearthpad", "", "", false, Close));
             foreach (var plan in _plans)
             {
@@ -403,5 +403,15 @@ public partial class MainWindow
         CloseOverlay();
         _setAt = DateTime.MinValue;
         _ = RefreshSettingsAsync();
+    }
+
+    private void GoToDesktop()
+    {
+        try
+        {
+            if (ConsoleShell.Active) ConsoleShell.OpenDesktop();
+            WindowState = WindowState.Minimized;
+        }
+        catch (Exception e) { ShowError("The desktop did not open", e.Message); }
     }
 }

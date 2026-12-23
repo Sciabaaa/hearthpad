@@ -7,7 +7,7 @@
     <RootNamespace>ConsoleUI.Shell</RootNamespace>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <Version>0.16.3</Version>
+    <Version>0.18.0</Version>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>app.ico</ApplicationIcon>
     <Product>Hearthpad</Product>

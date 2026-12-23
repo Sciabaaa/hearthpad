@@ -58,6 +58,8 @@
   - *Updates*: Windows and driver updates, install history, install with progress inside the app.
   - *Maintenance*: app updates (winget), graphics driver info, games found per launcher,
     controllers seen, error log.
+- **Pad as a mouse**: when another program is in front (desktop, browser, launchers) the controller moves
+  the pointer. It is off in full-screen programs and in the launchers that read the controller themselves.
 - **Controller first**: Xbox pads via XInput; PlayStation pads (built-in layout) and other pads as
   generic controllers. Keyboard and mouse work too.
 - **3-second countdown** (cancellable) before any game or app starts.
@@ -74,6 +76,21 @@
 | Back / out of a list | B | Backspace | |
 | Previous / next category or Settings section | LT / RT | Q / E | Click it |
 | Rescan / refresh / check | Y | F5 | |
+
+## Pad as a mouse
+| Controller | Does |
+|---|---|
+| Left stick | Move the pointer (LT slower, RT faster) |
+| Right stick, LB / RB | Scroll |
+| A / X | Left / right click |
+| B | Esc |
+| D-pad | Arrow keys |
+| Y | Windows on-screen keyboard |
+| Hold View | On / off for the program in front (remembered) |
+| View + D-pad up / down | Pointer speed, 5 levels |
+
+It is off by default in the Xbox app, Battle.net, Ubisoft Connect and the Minecraft Launcher.
+With PlayStation and other non-Xbox pads it is untested and may not work at all.
 
 ## Install
 Download `Hearthpad-Setup.exe` from the [Releases](../../releases) page and run it.
@@ -107,6 +124,8 @@ The source folders still use the former project name, ConsoleUI.
   ones from NVIDIA, AMD or Intel.
 - Only the main display is handled in Settings. Audio output switching uses an undocumented
   Windows interface and may not work everywhere.
+- Rockstar Games Launcher: the pad pointer is not smooth there (a real mouse is). Hold View to switch it off.
+- Steam's own desktop controller layout can move the pointer twice: turn it off in Steam if that happens.
 - There is no in-game overlay and no way to close or resume a running game.
 - Categories are guessed from names and can be wrong; change them with Options.
 
