@@ -224,10 +224,39 @@ internal static class SystemControl
     {
         var path = Environment.ProcessPath;
         if (on && string.IsNullOrEmpty(path)) return (false, "The program path is not known.");
-        var result = on
-            ? Schtasks("/create", "/tn", TaskName, "/tr", "\"" + path + "\"", "/sc", "onlogon", "/delay", "0000:05", "/rl", "highest", "/f")
-            : Schtasks("/delete", "/tn", TaskName, "/f");
+        var result = on ? CreateTask(path!) : Schtasks("/delete", "/tn", TaskName, "/f");
         return result.Code == 0 ? (true, "") : (false, result.Text);
+    }
+
+    /// <summary>
+    /// From a definition file, because the plain command starts late, at low priority, and Windows closes the
+    /// program after three days.
+    /// </summary>
+    private static (int Code, string Text) CreateTask(string path)
+    {
+        var user = System.Security.SecurityElement.Escape(System.Security.Principal.WindowsIdentity.GetCurrent().Name);
+        var xml = $"""
+            <?xml version="1.0" encoding="UTF-16"?>
+            <Task version="1.2" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">
+              <Triggers><LogonTrigger><UserId>{user}</UserId></LogonTrigger></Triggers>
+              <Principals><Principal id="Author"><UserId>{user}</UserId><LogonType>InteractiveToken</LogonType><RunLevel>HighestAvailable</RunLevel></Principal></Principals>
+              <Settings>
+                <MultipleInstancesPolicy>IgnoreNew</MultipleInstancesPolicy>
+                <DisallowStartIfOnBatteries>false</DisallowStartIfOnBatteries>
+                <StopIfGoingOnBatteries>false</StopIfGoingOnBatteries>
+                <ExecutionTimeLimit>PT0S</ExecutionTimeLimit>
+                <Priority>4</Priority>
+              </Settings>
+              <Actions Context="Author"><Exec><Command>{System.Security.SecurityElement.Escape(path)}</Command></Exec></Actions>
+            </Task>
+            """;
+        var file = System.IO.Path.GetTempFileName();
+        try
+        {
+            System.IO.File.WriteAllText(file, xml, System.Text.Encoding.Unicode);
+            return Schtasks("/create", "/tn", TaskName, "/xml", file, "/f");
+        }
+        finally { System.IO.File.Delete(file); }
     }
 
     // ---------- Power ----------

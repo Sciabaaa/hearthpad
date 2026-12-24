@@ -170,8 +170,19 @@ public partial class MainWindow
             rows.Add(new("Sleep", "", "", false, () => Confirm("Sleep", "Put the PC to sleep?", "Sleep", SystemControl.Sleep)));
             rows.Add(new("Restart", "", "", false, () => Confirm("Restart", "Restart the PC? Save your games first.", "Restart", () => SystemControl.Power(true))));
             rows.Add(new("Shut down", "", "", false, () => Confirm("Shut down", "Shut the PC down? Save your games first.", "Shut down", () => SystemControl.Power(false))));
-            rows.Add(new("Start with Windows", "Hearthpad opens by itself when you sign in, like a console", _startup ? "On" : "Off", false,
-                () => _ = DoSettingAsync(() => SystemControl.SetStartup(!_startup), "The start-up setting could not be changed")));
+            var console = ConsoleMode.Enabled;
+            var signIn = AutoLogon.Enabled;
+            rows.Add(new("Console mode", "Hides the taskbar, desktop icons, wallpaper and notifications", console ? "On" : "Off", false,
+                () => _ = DoSettingAsync(() => ConsoleMode.Set(!console), "Console mode could not be changed")));
+            var instant = BootShell.Enabled;
+            rows.Add(new("Instant start", console ? "Hearthpad appears before the Windows desktop" : "Turn on Console mode first",
+                instant ? "On" : "Off", !console,
+                console ? () => _ = DoSettingAsync(() => BootShell.Set(!instant), "Instant start could not be changed") : null));
+            rows.Add(new("Sign in automatically", "No password at start and after sleep", signIn ? "On" : "Off", false,
+                () => ToggleSignIn(signIn)));
+            rows.Add(new("Start with Windows", console ? "Needed by console mode" : "Hearthpad opens by itself when you sign in",
+                _startup ? "On" : "Off", console,
+                console ? null : () => _ = DoSettingAsync(() => SystemControl.SetStartup(!_startup), "The start-up setting could not be changed")));
             rows.Add(new("Go to Windows desktop", "Minimizes Hearthpad", "", false, GoToDesktop));
             rows.Add(new("Close Hearthpad", "", "", false, Close));
             foreach (var plan in _plans)
@@ -403,6 +414,21 @@ public partial class MainWindow
         CloseOverlay();
         _setAt = DateTime.MinValue;
         _ = RefreshSettingsAsync();
+    }
+
+    private void ToggleSignIn(bool on)
+    {
+        const string failure = "Automatic sign-in could not be changed";
+        if (on)
+        {
+            _ = DoSettingAsync(AutoLogon.Disable, failure);
+            return;
+        }
+        Confirm("Sign in automatically?",
+            "Anyone who turns on or wakes this PC gets into your account. Your password is checked and stored on this PC only.",
+            "Type password",
+            () => AskText("Password of your Windows account (not the PIN)", true, false,
+                password => _ = DoSettingAsync(() => AutoLogon.Enable(password), failure)));
     }
 
     private void GoToDesktop()

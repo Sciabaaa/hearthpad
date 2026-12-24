@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.19.1
+
+- Instant start (with Console mode): a small starter replaces the desktop at sign-in, shows Hearthpad's screen at once and
+  loads Windows underneath. The app is precompiled to open faster.
+
+## 0.19.0
+
+- Console mode (Settings > System > Power): taskbar, desktop icons, wallpaper and notifications are hidden while Hearthpad
+  is on screen, and come back when it is minimized, closed or crashes.
+- Sign in automatically: no password at start and after sleep.
+- Start with Windows: no delay, normal priority, no three-day limit.
+
 ## 0.18.0
 - Pad as a mouse: the controller moves the pointer outside Hearthpad, with clicks, scrolling, arrow keys and
   the on-screen keyboard. Hold View to switch it on or off per program; View + D-pad sets the speed.

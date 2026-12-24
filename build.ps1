@@ -18,16 +18,30 @@ Write-Host 'Closing Hearthpad if it is open...'
 Get-Process Hearthpad, ConsoleUI -ErrorAction SilentlyContinue | Stop-Process -Force
 Start-Sleep -Milliseconds 400
 
+# Console mode hides the taskbar: bring the desktop back while building (the new copy does not need the mode off to run).
+$old = Join-Path $Out 'Hearthpad.exe'
+$mode = "$env:LOCALAPPDATA\Hearthpad\console-mode.json"
+if ((Test-Path $mode) -and (Test-Path $old)) {
+    Start-Process $old -ArgumentList '--restore-desktop' -Wait
+    Write-Host 'Console mode was switched off for the build: turn it on again in Settings.'
+}
+
 Remove-Item "$root\src\*\bin", "$root\src\*\obj" -Recurse -Force -ErrorAction SilentlyContinue
 
 $self = if ($Small) { 'false' } else { 'true' }
 Write-Host "Building (self-contained: $self)..."
 dotnet publish "$root\src\ConsoleUI.App" -c Release -r win-x64 --self-contained $self -o $Out `
-    -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=None -p:DebugSymbols=false
+    -p:PublishReadyToRun=true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=None -p:DebugSymbols=false
 if ($LASTEXITCODE -ne 0) { throw 'The build failed: send me the red lines above.' }
 
 Remove-Item (Join-Path $Out 'ConsoleUI.exe') -Force -ErrorAction SilentlyContinue   # the exe of the old working name
 $exe = Join-Path $Out 'Hearthpad.exe'
+
+# The small starter used by "Instant start": built with the compiler that is part of Windows.
+$csc = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
+& $csc /nologo /target:winexe /optimize+ "/out:$(Join-Path $Out 'HearthpadStart.exe')" "/win32icon:$root\src\ConsoleUI.App\app.ico" `
+    /reference:System.Windows.Forms.dll /reference:System.Drawing.dll "$root\src\Starter\Starter.cs"
+if ($LASTEXITCODE -ne 0) { throw 'HearthpadStart.exe could not be built: send me the red lines above.' }
 Write-Host "Done: $exe ($([math]::Round((Get-Item $exe).Length / 1MB)) MB)"
 if ($Setup) {
     # winget may install Inno Setup for the current user only, so look in all the usual places.

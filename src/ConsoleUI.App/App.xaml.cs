@@ -10,6 +10,11 @@ public partial class App : Application
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+        if (RunHelper(e.Args))
+        {
+            Shutdown();
+            return;
+        }
         _single = new Mutex(true, "Hearthpad.SingleInstance", out var isFirst);
         if (!isFirst)
         {
@@ -18,7 +23,43 @@ public partial class App : Application
         }
         DispatcherUnhandledException += OnError;
         AppDomain.CurrentDomain.UnhandledException += (_, args) => Log.Write("Crash: " + args.ExceptionObject);
-        new MainWindow().Show();
+        var window = new MainWindow();
+        window.Show();
+        ConsoleMode.Attach(window);
+    }
+
+    protected override void OnSessionEnding(SessionEndingCancelEventArgs e)
+    {
+        ConsoleMode.SessionEnding();
+        base.OnSessionEnding(e);
+    }
+
+    /// <summary>Jobs without a window: the desktop watcher, the emergency restore and the uninstall clean-up.</summary>
+    private static bool RunHelper(string[] args)
+    {
+        try
+        {
+            switch (args)
+            {
+                case ["--watch", var id] when int.TryParse(id, out var number):
+                    ConsoleMode.Watch(number);
+                    return true;
+                case ["--restore-desktop"]:
+                    ConsoleMode.Set(false);
+                    return true;
+                case ["--uninstall-cleanup"]:
+                    ConsoleMode.Set(false);
+                    AutoLogon.Undo();
+                    return true;
+                default:
+                    return false;
+            }
+        }
+        catch (Exception e)
+        {
+            Log.Write("Helper: " + e.Message);
+            return true;
+        }
     }
 
     private void OnError(object sender, DispatcherUnhandledExceptionEventArgs e)

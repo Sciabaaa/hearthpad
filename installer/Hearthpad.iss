@@ -34,6 +34,7 @@ Name: "startup"; Description: "Start Hearthpad when Windows starts"; Flags: unch
 
 [Files]
 Source: "{#SourceExe}"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#SetupOut}\HearthpadStart.exe"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
 Name: "{autoprograms}\Hearthpad"; Filename: "{app}\Hearthpad.exe"
@@ -44,4 +45,5 @@ Filename: "schtasks.exe"; Parameters: "/create /tn Hearthpad /tr ""\""{app}\Hear
 Filename: "{app}\Hearthpad.exe"; Description: "Start Hearthpad"; Flags: nowait postinstall skipifsilent
 
 [UninstallRun]
+Filename: "{app}\Hearthpad.exe"; Parameters: "--uninstall-cleanup"; Flags: runhidden waituntilterminated; RunOnceId: "RestoreDesktop"
 Filename: "schtasks.exe"; Parameters: "/delete /tn Hearthpad /f"; Flags: runhidden; RunOnceId: "RemoveStartupTask"

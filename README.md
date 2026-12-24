@@ -92,6 +92,19 @@
 It is off by default in the Xbox app, Battle.net, Ubisoft Connect and the Minecraft Launcher.
 With PlayStation and other non-Xbox pads it is untested and may not work at all.
 
+## Console mode
+
+Settings > System > Power > **Console mode** hides the taskbar, desktop icons, wallpaper and notifications while
+Hearthpad is on screen. Windows keeps running underneath, so Store apps still work. "Go to Windows desktop", closing
+Hearthpad or switching the mode off brings everything back; a small second process does the same if Hearthpad crashes.
+**Sign in automatically** (optional) skips the password at start and after sleep: anyone with the PC gets into your account.
+
+**Instant start** (experimental, needs Console mode) makes `HearthpadStart.exe` the shell of your account, so Hearthpad's
+screen comes before the Windows desktop. If sign-in ever stops on a black screen: Ctrl+Shift+Esc, Run new task,
+`C:\path\to\Hearthpad.exe --restore-desktop`.
+
+If the desktop ever stays hidden, run `Hearthpad.exe --restore-desktop`.
+
 ## Install
 Download `Hearthpad-Setup.exe` from the [Releases](../../releases) page and run it.
 It installs to Program Files, adds a Start menu entry and, optionally, a desktop shortcut and
