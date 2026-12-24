@@ -226,7 +226,7 @@ internal static class Updates
 
     /// <summary>Restarts the PC in a few seconds (the person has just agreed, inside Hearthpad).</summary>
     public static void Restart() =>
-        Process.Start(new ProcessStartInfo("shutdown.exe", "/r /t 8 /c \"Hearthpad: restarting to finish the updates\"")
+        Process.Start(new ProcessStartInfo("shutdown.exe", "/r /f /t 0")
         { UseShellExecute = false, CreateNoWindow = true })?.Dispose();
 
     private static string Decode(string base64)

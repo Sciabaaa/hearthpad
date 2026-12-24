@@ -269,10 +269,10 @@ internal static class SystemControl
     /// <summary>Sleep (not hibernate).</summary>
     public static void Sleep() => SetSuspendState(false, false, false);
 
-    /// <summary>Restart or shut down in 8 seconds (the same pause as the update restart).</summary>
+    /// <summary>Restart or shut down at once: with a delay Windows shows its "about to be signed out" message.</summary>
     public static void Power(bool restart)
     {
-        Process.Start(new ProcessStartInfo("shutdown.exe", restart ? "/r /t 8" : "/s /t 8")
+        Process.Start(new ProcessStartInfo("shutdown.exe", restart ? "/r /f /t 0" : "/s /f /t 0")
         {
             CreateNoWindow = true,
             UseShellExecute = false

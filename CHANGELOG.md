@@ -1,5 +1,25 @@
 # Changelog
 
+## 1.0.0
+
+First complete release: console mode, instant start, silenced Windows pop-ups and a start screen.
+Same app as 0.21.0.
+
+## 0.21.0
+
+- Restart and shut down from Hearthpad no longer show the Windows "you are about to be signed out" message.
+- Console mode also switches off Windows Update messages (restart warnings included), privacy and welcome pages after
+  updates, the network discovery question, sticky keys prompts, "this app is preventing shutdown", the new-app alert,
+  the compatibility assistant and the Edge first run. Security prompts are left alone.
+
+## 0.20.0
+
+- Console mode also switches off what Windows opens on its own: setup reminders, tips, the Game Bar on the Xbox button,
+  AutoPlay, error dialogs and reopening programs after a restart.
+- Quiet start: for 90 seconds after sign-in, windows opened by startup programs are minimized behind Hearthpad.
+- New start screen with the Hearthpad mark, which fades into the app.
+- build.ps1 switches console mode and instant start on again after building.
+
 ## 0.19.1
 
 - Instant start (with Console mode): a small starter replaces the desktop at sign-in, shows Hearthpad's screen at once and

@@ -612,6 +612,7 @@ public partial class MainWindow
                 var traces = TraceProfile.Capture(p, all);
                 var ids = all.Select(x => x.Id).ToHashSet();
                 ForceClose.For(p, all); // forced: a running app must not block its own removal
+                QuietStart.Stop();
                 var process = UninstallRunner.Start(p, expert, silent, out var error);
                 return (check, traces, ids, process, error);
             });

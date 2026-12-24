@@ -24,6 +24,8 @@ internal static class ConsoleMode
         public bool AutoHide { get; set; }
         public bool Icons { get; set; } = true;
         public int? Toast { get; set; }
+        public Dictionary<string, int?>? Quiet { get; set; }
+        public Dictionary<string, string?>? QuietText { get; set; }
     }
 
     private const string ColorsKey = @"Control Panel\Colors";
@@ -35,7 +37,8 @@ internal static class ConsoleMode
     /// <summary>The mode is on exactly when the saved desktop exists.</summary>
     public static bool Enabled => File.Exists(StateFile);
 
-    public static (bool Ok, string Message) Set(bool on)
+    /// <param name="apply">False when the caller is about to exit: the app hides the desktop when it starts.</param>
+    public static (bool Ok, string Message) Set(bool on, bool apply = true)
     {
         lock (Gate)
         {
@@ -47,12 +50,14 @@ internal static class ConsoleMode
                 if (!task.Ok) return task;
                 Directory.CreateDirectory(Log.Folder);
                 File.WriteAllText(StateFile, JsonSerializer.Serialize(state));
-                Apply();
+                if (state.Quiet is { } numbers && state.QuietText is { } texts) QuietWindows.Apply(numbers, texts);
+                if (apply) Apply();
                 return (true, "");
             }
             var old = Load();
             BootShell.Set(false);
             Restore();
+            QuietWindows.Restore(old?.Quiet, old?.QuietText);
             File.Delete(StateFile);
             return old is { HadStartup: false } ? SystemControl.SetStartup(false) : (true, "");
         }
@@ -122,6 +127,7 @@ internal static class ConsoleMode
     {
         using var colors = Registry.CurrentUser.OpenSubKey(ColorsKey);
         using var toast = Registry.CurrentUser.OpenSubKey(ToastKey);
+        var (numbers, texts) = QuietWindows.Capture();
         return new State
         {
             HadStartup = SystemControl.StartupEnabled(),
@@ -129,7 +135,9 @@ internal static class ConsoleMode
             Background = colors?.GetValue("Background") as string ?? "0 0 0",
             AutoHide = (SHAppBarMessage(4, ref Bar()) & 1) != 0,
             Icons = IconsShown() ?? true,
-            Toast = toast?.GetValue("ToastEnabled") as int?
+            Toast = toast?.GetValue("ToastEnabled") as int?,
+            Quiet = numbers,
+            QuietText = texts
         };
     }
 

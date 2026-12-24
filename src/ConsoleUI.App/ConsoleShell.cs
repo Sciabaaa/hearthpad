@@ -20,6 +20,7 @@ internal static class ConsoleShell
 
     public static void Open(string target)
     {
+        QuietStart.Stop();
         if (Active) Send(target);
         else Process.Start(new ProcessStartInfo("explorer.exe", $"\"{target}\"") { UseShellExecute = false })?.Dispose();
     }

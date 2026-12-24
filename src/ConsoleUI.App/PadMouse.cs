@@ -101,7 +101,7 @@ internal static class PadMouse
 
         var window = GetForegroundWindow();
         GetWindowThreadProcessId(window, out var process);
-        if (window == 0 || process == Environment.ProcessId)
+        if (window == 0 || process == Environment.ProcessId || QuietStart.Running)
         {
             // Hearthpad is in front: it reads the controller itself.
             Release();

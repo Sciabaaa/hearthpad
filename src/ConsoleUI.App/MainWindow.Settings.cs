@@ -172,7 +172,7 @@ public partial class MainWindow
             rows.Add(new("Shut down", "", "", false, () => Confirm("Shut down", "Shut the PC down? Save your games first.", "Shut down", () => SystemControl.Power(false))));
             var console = ConsoleMode.Enabled;
             var signIn = AutoLogon.Enabled;
-            rows.Add(new("Console mode", "Hides the taskbar, desktop icons, wallpaper and notifications", console ? "On" : "Off", false,
+            rows.Add(new("Console mode", "No taskbar, desktop, notifications or windows opening by themselves", console ? "On" : "Off", false,
                 () => _ = DoSettingAsync(() => ConsoleMode.Set(!console), "Console mode could not be changed")));
             var instant = BootShell.Enabled;
             rows.Add(new("Instant start", console ? "Hearthpad appears before the Windows desktop" : "Turn on Console mode first",
@@ -435,6 +435,7 @@ public partial class MainWindow
     {
         try
         {
+            QuietStart.Stop();
             if (ConsoleShell.Active) ConsoleShell.OpenDesktop();
             WindowState = WindowState.Minimized;
         }

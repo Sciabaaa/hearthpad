@@ -18,12 +18,14 @@ Write-Host 'Closing Hearthpad if it is open...'
 Get-Process Hearthpad, ConsoleUI -ErrorAction SilentlyContinue | Stop-Process -Force
 Start-Sleep -Milliseconds 400
 
-# Console mode hides the taskbar: bring the desktop back while building (the new copy does not need the mode off to run).
+# Console mode hides the taskbar: bring the desktop back while building, and switch it on again at the end.
 $old = Join-Path $Out 'Hearthpad.exe'
 $mode = "$env:LOCALAPPDATA\Hearthpad\console-mode.json"
-if ((Test-Path $mode) -and (Test-Path $old)) {
+$wasConsole = (Test-Path $mode) -and (Test-Path $old)
+$wasInstant = (Get-ItemProperty 'HKCU:\Software\Microsoft\Windows NT\CurrentVersion\Winlogon' -ErrorAction SilentlyContinue).Shell -like '*HearthpadStart.exe*'
+if ($wasConsole) {
     Start-Process $old -ArgumentList '--restore-desktop' -Wait
-    Write-Host 'Console mode was switched off for the build: turn it on again in Settings.'
+    Write-Host 'Console mode is off while building (if the build fails, turn it on again in Settings).'
 }
 
 Remove-Item "$root\src\*\bin", "$root\src\*\obj" -Recurse -Force -ErrorAction SilentlyContinue
@@ -40,9 +42,15 @@ $exe = Join-Path $Out 'Hearthpad.exe'
 # The small starter used by "Instant start": built with the compiler that is part of Windows.
 $csc = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
 & $csc /nologo /target:winexe /optimize+ "/out:$(Join-Path $Out 'HearthpadStart.exe')" "/win32icon:$root\src\ConsoleUI.App\app.ico" `
-    /reference:System.Windows.Forms.dll /reference:System.Drawing.dll "$root\src\Starter\Starter.cs"
+    /reference:System.Windows.Forms.dll /reference:System.Drawing.dll "$root\src\Starter\*.cs"
 if ($LASTEXITCODE -ne 0) { throw 'HearthpadStart.exe could not be built: send me the red lines above.' }
 Write-Host "Done: $exe ($([math]::Round((Get-Item $exe).Length / 1MB)) MB)"
+if ($wasConsole) {
+    $on = @('--console-on')
+    if ($wasInstant) { $on += '--instant' }
+    Start-Process $exe -ArgumentList $on -Wait
+    Write-Host 'Console mode is on again.'
+}
 if ($Setup) {
     # winget may install Inno Setup for the current user only, so look in all the usual places.
     $iscc = @("${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe", "$env:ProgramFiles\Inno Setup 6\ISCC.exe", "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1

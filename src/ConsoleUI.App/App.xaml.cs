@@ -26,6 +26,7 @@ public partial class App : Application
         var window = new MainWindow();
         window.Show();
         ConsoleMode.Attach(window);
+        QuietStart.Attach(window);
     }
 
     protected override void OnSessionEnding(SessionEndingCancelEventArgs e)
@@ -43,6 +44,12 @@ public partial class App : Application
             {
                 case ["--watch", var id] when int.TryParse(id, out var number):
                     ConsoleMode.Watch(number);
+                    return true;
+                case ["--console-on", .. var more]:
+                    // Used by build.ps1 to put back what it switched off.
+                    var result = ConsoleMode.Set(true, false);
+                    if (result.Ok && more.Contains("--instant")) result = BootShell.Set(true);
+                    if (!result.Ok) Log.Write("Helper: " + result.Message);
                     return true;
                 case ["--restore-desktop"]:
                     ConsoleMode.Set(false);
