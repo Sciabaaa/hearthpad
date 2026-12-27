@@ -59,6 +59,10 @@ internal static class Libraries
         games.AddRange(Try("GOG", Launchers.Gog, []));
         games.AddRange(Try("Ubisoft", Launchers.Ubisoft, []));
         games.AddRange(Try("Xbox", () => Launchers.Xbox(apps), []));
+        // Rockstar titles bought on Steam or Epic are listed by those stores already.
+        games.AddRange(Try("Rockstar", Launchers.RockstarGames, [])
+            .Where(g => !g.WorkingDirectory!.Contains(@"\steamapps\", StringComparison.OrdinalIgnoreCase)
+                && !g.WorkingDirectory!.Contains(@"\Epic Games\", StringComparison.OrdinalIgnoreCase)));
         games.AddRange(Try("Installed programs", () => Catalog.FromInstalled(Launchers.InstalledPrograms(), apps).ToList(), []));
 
         var covers = new Dictionary<string, BitmapSource>();
@@ -73,6 +77,8 @@ internal static class Libraries
             if (Icons.ForPath(Catalog.AppsPrefix + app.Id) is { } icon) icons[app.Id] = icon;
         foreach (var game in games.Where(g => g.Store == "GOG"))
             if (Icons.ForPath(game.LaunchUri) is { } icon) icons[game.LaunchUri] = icon;
+        foreach (var game in games.Where(g => g.IconPath is not null))
+            if (Icons.ForPath(game.IconPath!) is { } icon) icons[game.LaunchUri] = icon;
 
         return new(games, apps, covers, icons, problems);
     }

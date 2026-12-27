@@ -110,7 +110,8 @@ press Ctrl+Shift+Esc, choose "Run new task" and run `"C:\Program Files\Hearthpad
 - **Controller first**: Xbox pads via XInput; PlayStation pads (built-in layout) and other pads as
   generic controllers. Keyboard and mouse work too.
 - **3-second countdown** (cancellable) before any game or app starts.
-- **Privacy**: no data is collected or sent. Settings and a local error log (`log.txt`, max 512 KB)
+- **Privacy**: no data is collected or sent. For Rockstar games, the cover pictures are downloaded once from Steam's
+  image server. Settings and a local error log (`log.txt`, max 512 KB)
   stay in `%LOCALAPPDATA%\Hearthpad`.
 
 ## Controls
@@ -163,8 +164,8 @@ Add `-Setup` to also build `Hearthpad-Setup.exe` (needs Inno Setup: `winget inst
 The source folders still use the former project name, ConsoleUI.
 
 ## Known limitations
-- Cover art only for Steam games; others show an icon or their name.
-- EA, Battle.net, Rockstar and Riot games appear only if they have a Start menu entry.
+- Cover art only for Steam and Rockstar games; others show an icon or their name.
+- EA, Battle.net and Riot games appear only if they have a Start menu entry.
   Xbox games are found only in the default `XboxGames` folder.
 - Launcher paths are verified on Steam and Ubisoft; Epic, GOG, EA and Battle.net need more testing.
 - The generic controller layout and Switch Pro pads are untested. No pad battery for non-Xbox pads.

@@ -48,6 +48,67 @@ internal static class Launchers
         return games;
     }
 
+    /// <summary>
+    /// Rockstar games. Their launcher adds no Start menu entry, so they are read from "Installed apps". Each one gets
+    /// a shortcut of our own, because starting it needs arguments and explorer.exe (normal rights) takes only a file.
+    /// </summary>
+    public static List<Game> RockstarGames()
+    {
+        var games = new List<Game>();
+        using var machine = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, RegistryView.Registry32);
+        using var client = machine.OpenSubKey(@"SOFTWARE\Rockstar Games\Launcher");
+        using var entry = machine.OpenSubKey($@"{Uninstall}\Rockstar Games Launcher");
+        var home = (client?.GetValue("InstallFolder") ?? entry?.GetValue("InstallLocation")) as string;
+        if (home is null) return games;
+        var launcher = Path.Combine(home.Trim('"', ' '), "Launcher.exe");
+        if (!File.Exists(launcher)) return games;
+
+        foreach (var (hive, view) in UninstallPlaces)
+        {
+            using var baseKey = RegistryKey.OpenBaseKey(hive, view);
+            using var root = baseKey.OpenSubKey(Uninstall);
+            foreach (var id in root?.GetSubKeyNames() ?? [])
+            {
+                try
+                {
+                    using var key = root!.OpenSubKey(id);
+                    if (key?.GetValue("UninstallString") is not string command || Rockstar.TitleId(command) is not { } title
+                        || (key.GetValue("Publisher") as string)?.Contains("Rockstar", StringComparison.OrdinalIgnoreCase) != true) continue;
+                    var name = key.GetValue("DisplayName") as string;
+                    var folder = (key.GetValue("InstallLocation") as string)?.Trim('"', ' ').TrimEnd('\\');
+                    if (string.IsNullOrWhiteSpace(name) || string.IsNullOrEmpty(folder) || !Directory.Exists(folder)) continue;
+                    var icon = (key.GetValue("DisplayIcon") as string)?.Split(',')[0].Trim('"', ' ');
+                    var shortcut = Shortcut(title, launcher, $"-launchTitleInFolder \"{folder}\"");
+                    var (cover, hero) = RockstarArt.For(title);
+                    games.Add(new Game(name, "Rockstar", shortcut, cover, folder, hero, File.Exists(icon) ? icon : launcher));
+                }
+                catch (Exception e) when (e is IOException or SecurityException or UnauthorizedAccessException) { }
+            }
+        }
+        return games;
+    }
+
+    private static string Shortcut(string name, string target, string arguments)
+    {
+        var folder = Path.Combine(Log.Folder, "Rockstar");
+        Directory.CreateDirectory(folder);
+        var path = Path.Combine(folder, name + ".lnk");
+        dynamic shell = Activator.CreateInstance(Type.GetTypeFromProgID("WScript.Shell")!)!;
+        dynamic link = shell.CreateShortcut(path);
+        link.TargetPath = target;
+        link.Arguments = arguments;
+        link.WorkingDirectory = Path.GetDirectoryName(target);
+        link.Save();
+        return path;
+    }
+
+    private static readonly (RegistryHive, RegistryView)[] UninstallPlaces =
+    [
+        (RegistryHive.LocalMachine, RegistryView.Registry64),
+        (RegistryHive.LocalMachine, RegistryView.Registry32),
+        (RegistryHive.CurrentUser, RegistryView.Default)
+    ];
+
     /// <summary>Xbox app games in the default "XboxGames" folder of each drive.</summary>
     public static List<Game> Xbox(IReadOnlyList<StartApp> apps)
     {
@@ -81,12 +142,7 @@ internal static class Launchers
     public static List<Installed> InstalledPrograms()
     {
         var programs = new List<Installed>();
-        foreach (var (hive, view) in new[]
-        {
-            (RegistryHive.LocalMachine, RegistryView.Registry64),
-            (RegistryHive.LocalMachine, RegistryView.Registry32),
-            (RegistryHive.CurrentUser, RegistryView.Default)
-        })
+        foreach (var (hive, view) in UninstallPlaces)
         {
             using var baseKey = RegistryKey.OpenBaseKey(hive, view);
             using var root = baseKey.OpenSubKey(Uninstall);

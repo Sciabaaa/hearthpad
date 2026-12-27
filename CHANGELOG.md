@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.1
+
+- Games installed with the Rockstar Games Launcher are found, even without a Start menu entry.
+- They have a cover and a wide picture, downloaded once from Steam's image server.
+
 ## 1.0.0
 
 First complete release: console mode, instant start, silenced Windows pop-ups and a start screen.
